@@ -22,33 +22,36 @@ bool Logger::setDefaultWatches(const DefaultWatches watches) {
   constexpr uint32_t kTrippedRepeatMs = 5000;
 
   if (w.leftDrivetrainWatchdog) {
-    const WatchHandle watch = Logger::getInstance().watch(
+    const WatchHandle watch = Logger::getInstance()
+      .watch(
         "Left Drivetrain OK", LogLevel::INFO, WatchMode::onChange, 750,
         [this]() {
-          return m_pLeftDrivetrain ? m_pLeftDrivetrain->get_temperature() : 0.0;
-        },
-        LevelOverride<double>{.elevatedLevel = LogLevel::WARN,
-                              .predicate =
-                                  asPredicate<double>([](const double &value) {
-                                    return value >= kTempThreshold;
-                                  }),
-                              .label = "L Drive Overheating"});
+          return m_pRightDrivetrain ? m_pRightDrivetrain->get_temperature() : 0.0;
+        }, LevelOverride<double>{
+           .elevatedLevel = LogLevel::WARN,
+           .predicate = asPredicate<double>([](const double &value) {
+            return value >= kTempThreshold;
+           }),
+           .label = "Left Drive Overheating"
+          });
+
     configureDefaultWatch(watch.m_id, kTrippedRepeatMs);
   }
 
   if (w.rightDrivetrainWatchdog) {
-    const WatchHandle watch = Logger::getInstance().watch(
+    const WatchHandle watch = Logger::getInstance()
+      .watch(
         "Right Drivetrain OK", LogLevel::INFO, WatchMode::onChange, 750,
         [this]() {
-          return m_pRightDrivetrain ? m_pRightDrivetrain->get_temperature()
-                                    : 0.0;
-        },
-        LevelOverride<double>{.elevatedLevel = LogLevel::WARN,
-                              .predicate =
-                                  asPredicate<double>([](const double &value) {
-                                    return value >= kTempThreshold;
-                                  }),
-                              .label = "R Drive Overheating"});
+          return m_pRightDrivetrain ? m_pRightDrivetrain->get_temperature() : 0.0;
+        }, LevelOverride<double>{
+            .elevatedLevel = LogLevel::WARN,
+            .predicate = asPredicate<double>([](const double &value) {
+              return value >= kTempThreshold;
+            }),
+            .label = "Right Drive Overheating"
+          });
+
     configureDefaultWatch(watch.m_id, kTrippedRepeatMs);
   }
 
@@ -57,28 +60,33 @@ bool Logger::setDefaultWatches(const DefaultWatches watches) {
     constexpr double kMinBatteryVoltage = 11.7;
     constexpr double kMaxBatteryVoltage = 13.25;
 
-    const WatchHandle temperatureWatch = Logger::getInstance().watch(
+    const WatchHandle temperatureWatch = Logger::getInstance()
+      .watch(
         "Battery Temp OK", LogLevel::INFO, WatchMode::onChange, 750,
         []() { return pros::battery::get_temperature(); },
-        LevelOverride<double>{.elevatedLevel = LogLevel::WARN,
-                              .predicate =
-                                  asPredicate<double>([](const double &value) {
-                                    return value >= kBatteryTempThreshold;
-                                  }),
-                              .label = "Battery Temp High"});
+        LevelOverride<double>{
+          .elevatedLevel = LogLevel::WARN,
+          .predicate = asPredicate<double>([](const double &value) {
+            return value >= kBatteryTempThreshold;
+          }),
+          .label = "Battery Temp High"
+        });
+
     configureDefaultWatch(temperatureWatch.m_id, kTrippedRepeatMs);
 
-    const WatchHandle voltageWatch = Logger::getInstance().watch(
+    const WatchHandle voltageWatch = Logger::getInstance()
+    .watch(
         "Battery Voltage OK", LogLevel::INFO, WatchMode::onChange, 750,
         []() {
           return static_cast<double>(pros::battery::get_voltage()) / 1000.0;
-        },
-        LevelOverride<double>{
+        }, LevelOverride<double>{
             .elevatedLevel = LogLevel::WARN,
             .predicate = asPredicate<double>([](const double &v) {
               return v < kMinBatteryVoltage || v > kMaxBatteryVoltage;
             }),
-            .label = "Battery Voltage Warning"});
+            .label = "Battery Voltage Warning"
+          });
+
     configureDefaultWatch(voltageWatch.m_id, kTrippedRepeatMs);
   }
 
