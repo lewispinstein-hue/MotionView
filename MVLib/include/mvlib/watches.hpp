@@ -44,7 +44,7 @@ struct LevelOverride {
  *       mvlib::asPredicate<Typename>(expression) directly.
  */
 #define PREDICATE(func)                                                        \
-  mvlib::asPredicate<int32_t>([](int32_t v) -> bool { return func; })
+  mvlib::asPredicate<int32_t>([](int32_t v) -> bool { return (func); })
 
 /**
  * @brief Convert an arbitrary predicate callable into std::function<bool(const T&)>.

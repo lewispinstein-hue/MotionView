@@ -4,7 +4,7 @@
 #include <cstdarg>
 
 namespace mvlib {
-void Logger::logMessage(const LogLevel level, detail::LogSource source, const char *fmt, va_list args) {
+void Logger::logMessage(const LogLevel level, detail::LogSource source, const char* fmt, va_list args) {
   // Check global filter first
   if (!detail::Telemetry::getInstance().shouldLog(level)) return;
   if (source == detail::LogSource::SYSTEM && !m_config.logSystemInfo.load()) return;
@@ -26,14 +26,14 @@ void Logger::logMessage(const LogLevel level, detail::LogSource source, const ch
   }
 }
 
-void Logger::logMessage(const LogLevel level, detail::LogSource source, const char *fmt, ...) {
+void Logger::logMessage(const LogLevel level, detail::LogSource source, const char* fmt, ...) {
   va_list args;
   va_start(args, fmt);
   logMessage(level, source, fmt, args);
   va_end(args);
 }
 
-void Logger::debug(const char *fmt, ...) {
+void Logger::debug(const char* fmt, ...) {
   if (!detail::Telemetry::getInstance().shouldLog(LogLevel::DEBUG)) return;
 
   va_list args;
@@ -42,7 +42,7 @@ void Logger::debug(const char *fmt, ...) {
   va_end(args);
 }
 
-void Logger::info(const char *fmt, ...) {
+void Logger::info(const char* fmt, ...) {
   if (!detail::Telemetry::getInstance().shouldLog(LogLevel::INFO)) return;
 
   va_list args;
@@ -51,7 +51,7 @@ void Logger::info(const char *fmt, ...) {
   va_end(args);
 }
 
-void Logger::warn(const char *fmt, ...) {
+void Logger::warn(const char* fmt, ...) {
   if (!detail::Telemetry::getInstance().shouldLog(LogLevel::WARN)) return;
 
   va_list args;
@@ -60,7 +60,7 @@ void Logger::warn(const char *fmt, ...) {
   va_end(args);
 }
 
-void Logger::error(const char *fmt, ...) {
+void Logger::error(const char* fmt, ...) {
   if (!detail::Telemetry::getInstance().shouldLog(LogLevel::ERROR)) return;
 
   va_list args;
@@ -69,7 +69,7 @@ void Logger::error(const char *fmt, ...) {
   va_end(args);
 }
 
-void Logger::fatal(const char *fmt, ...) {
+void Logger::fatal(const char* fmt, ...) {
   if (!detail::Telemetry::getInstance().shouldLog(LogLevel::FATAL)) return;
 
   va_list args;

@@ -300,7 +300,7 @@ void Telemetry::sendRoster(uint16_t id, const std::string& name, bool isElevated
            reinterpret_cast<const uint8_t*>(&pkt), sizeof(RosterPacket));
 }
 
-void Telemetry::sendLog(LogLevel level, LogSource source, const char *fmt, ...) {
+void Telemetry::sendLog(LogLevel level, LogSource source, const char* fmt, ...) {
   if (!shouldLog(level)) return;
 
   // Format the string

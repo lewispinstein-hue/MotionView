@@ -208,7 +208,7 @@ public:
    *       the VEX RTC against the consumer project build date instead of
    *       MVLib's archive build date.
    */
-  void setBuildDate(const char *buildDate);
+  void setBuildDate(const char* buildDate);
 
   // ------------------------------------------------------------------------
   // Setup
@@ -301,7 +301,7 @@ public:
    * @endcode
    */
   bool setLoggingLocation(
-      const char *location,
+      const char* location,
       MissingFolderPolicy folderPolicy = MissingFolderPolicy::useRoot,
       ExistingFilePolicy filePolicy = ExistingFilePolicy::automatic);
 
@@ -330,35 +330,35 @@ public:
    * @endcode
    */
   _MVLIB_FORMAT_CHECK(2, 3)
-  void debug(const char *fmt, ...);
+  void debug(const char* fmt, ...);
 
   /**
    * @copydoc debug
    * @brief Emit info level log message.
    */
   _MVLIB_FORMAT_CHECK(2, 3)
-  void info(const char *fmt, ...);
+  void info(const char* fmt, ...);
 
   /**
    * @copydoc debug
    * @brief Emit warning level log message.
    */
   _MVLIB_FORMAT_CHECK(2, 3)
-  void warn(const char *fmt, ...);
+  void warn(const char* fmt, ...);
 
   /**
    * @copydoc debug
    * @brief Emit error level log message.
    */
   _MVLIB_FORMAT_CHECK(2, 3)
-  void error(const char *fmt, ...);
+  void error(const char* fmt, ...);
 
   /**
    * @copydoc debug
    * @brief Emit fatal level log message.
    */
   _MVLIB_FORMAT_CHECK(2, 3)
-  void fatal(const char *fmt, ...);
+  void fatal(const char* fmt, ...);
 
   // ------------------------------------------------------------------------
   // Waypoints
@@ -552,7 +552,7 @@ private:
    * @param level Log level to convert.
    * \return C-string representation of the level.
    */
-  const char *levelToString(LogLevel level) const;
+  const char* levelToString(LogLevel level) const;
 
   /**
    * @struct Watch
@@ -772,10 +772,10 @@ private:
                                                      bool isElevated) const;
 
   /// @brief Find a waypoint without taking m_mutex.
-  InternalWaypoint *m_findWaypointUnlocked(WPId id);
+  InternalWaypoint* m_findWaypointUnlocked(WPId id);
 
   /// @brief Find a const waypoint without taking m_mutex.
-  const InternalWaypoint *m_findWaypointUnlocked(WPId id) const;
+  const InternalWaypoint* m_findWaypointUnlocked(WPId id) const;
 
   /// @brief Re-send the roster entry for a single waypoint.
   bool resyncWaypointRoster(WPId id);
@@ -810,20 +810,20 @@ private:
    *        terminal/SD logging.
    */
   void logMessage(const LogLevel level, detail::LogSource source,
-                  const char *fmt, va_list args);
+                  const char* fmt, va_list args);
 
   /**
    * @brief Overload for logMessage with variable argument list.
    */
   _MVLIB_FORMAT_CHECK(4, 5)
   void logMessage(const LogLevel level, detail::LogSource source,
-                  const char *fmt, ...);
+                  const char* fmt, ...);
 
   /**
    * @brief Write a formatted log line to the SD log file.
    */
   _MVLIB_FORMAT_CHECK(3, 4)
-  void logToSD(const LogLevel level, const char *fmt, ...);
+  void logToSD(const LogLevel level, const char* fmt, ...);
 
   // ------------------------------------------------------------------------
   // Internal state
@@ -851,8 +851,8 @@ private:
   std::atomic<bool> m_pauseRequested{false};
 
   // Robot refs
-  pros::MotorGroup *m_pLeftDrivetrain = nullptr;
-  pros::MotorGroup *m_pRightDrivetrain = nullptr;
+  pros::MotorGroup* m_pLeftDrivetrain = nullptr;
+  pros::MotorGroup* m_pRightDrivetrain = nullptr;
 
   std::unique_ptr<pros::Task> m_task;
 

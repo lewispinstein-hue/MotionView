@@ -149,7 +149,7 @@ public:
   void sendWatch(WatchId id, LogLevel lvl, float val, bool tripped);
   void sendWatchText(WatchId id, LogLevel lvl, const std::string& text, bool tripped);
   void sendRoster(uint16_t id, const std::string& name, bool isElevated = false);
-  void sendLog(LogLevel level, LogSource source, const char *fmt, ...);
+  void sendLog(LogLevel level, LogSource source, const char* fmt, ...);
   void notifyTransmitTask();
 
 private:

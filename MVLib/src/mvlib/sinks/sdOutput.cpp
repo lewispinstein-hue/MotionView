@@ -102,7 +102,7 @@ bool Logger::initSDLogger() {
   return false;
 }
 
-bool Logger::setLoggingLocation(const char *location,
+bool Logger::setLoggingLocation(const char* location,
                                 MissingFolderPolicy folderPolicy,
                                 ExistingFilePolicy filePolicy) {
   detail::uniqueLock lock(m_mutex, TIMEOUT_MAX);
@@ -201,7 +201,7 @@ bool Logger::setLoggingLocation(const char *location,
   return true;
 }
 
-void Logger::logToSD(const LogLevel level, const char *format, ...) {
+void Logger::logToSD(const LogLevel level, const char* format, ...) {
   if (!detail::Telemetry::getInstance().shouldLog(level))
     return;
 
@@ -232,7 +232,7 @@ void Logger::logToSD(const LogLevel level, const char *format, ...) {
   m_config.logToSD.store(false);
 
   if (m_config.logToTerminal.load()) {
-    const char *operation =
+    const char* operation =
         result.error == detail::SdWriteError::write ? "write" : "flush";
     logMessage(LogLevel::ERROR, detail::LogSource::SYSTEM,
                "SD logging disabled after %s failure (errno %d).", operation,

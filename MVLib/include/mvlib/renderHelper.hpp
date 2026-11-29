@@ -22,7 +22,7 @@ static std::string renderValue(const std::string& v) {
  * @brief Render a C-string safely.
  * \return "(null)" if v is nullptr, otherwise v as std::string.
  */
-static std::string renderValue(const char *v) {
+static std::string renderValue(const char* v) {
   return v ? std::string(v) : std::string("(null)");
 }
 
