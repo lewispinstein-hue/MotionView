@@ -69,10 +69,6 @@ void initialize() {
   // Start main telemetry stream
   logger.start();
   logger.info("Finished initialization!");
-
-  logger.watch("ASD", LogLevel::INFO, WatchMode::onChange, 1000_mvMs,
-  []() { return 1; },
-  LevelOverride<int>{});
 }
 
 /**
