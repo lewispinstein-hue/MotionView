@@ -1,5 +1,6 @@
 import type { PlanMotionTemplates, PlanWaypointIndicatorIcon } from "../state/models";
 import { createDefaultMotionTemplates, normalizeMotionTemplates, PLANNING_MOTION_TYPES } from "./planningMotions";
+import { DEFAULT_PLANNING_MOTION_TIMEOUT_MS } from "./planningMotionTimeouts";
 
 export const PLANNING_TEMPLATE_LIBRARIES = [
   { id: "lemlib", name: "LemLib" },
@@ -12,13 +13,6 @@ export const PLANNING_TEMPLATE_LIBRARIES = [
 
 export type PlanningTemplateLibrary = typeof PLANNING_TEMPLATE_LIBRARIES[number]["id"];
 export type PlanningTemplateLanguage = "cpp" | "python";
-
-export const LEMLIB_PLANNING_TIMEOUT_MS = {
-  forward: 4000,
-  rotate: 2000,
-  swing: 2000,
-  boomerang: 4000,
-} as const;
 
 export interface PlanningSwingDriveSides {
   left: string;
@@ -68,10 +62,10 @@ export function createPlanningTemplateConfiguration(): PlanningTemplateConfigura
       // timeline nodes do not overtake a movement still running on the robot.
       // https://github.com/LemLib/LemLib/blob/stable/include/lemlib/chassis/chassis.hpp
       lemlib: {
-        forward: `chassis.moveToPoint(@x, @y, ${LEMLIB_PLANNING_TIMEOUT_MS.forward}, {.forwards = @fwd, .maxSpeed = @spd, .minSpeed = @minspd}, false);`,
-        rotate: `chassis.turnToHeading(@th, ${LEMLIB_PLANNING_TIMEOUT_MS.rotate}, {.maxSpeed = @spd, .minSpeed = @minspd}, false);`,
-        swing: `chassis.swingToHeading(@th, @side, ${LEMLIB_PLANNING_TIMEOUT_MS.swing}, {.maxSpeed = @spd, .minSpeed = @minspd}, false);`,
-        boomerang: `chassis.moveToPose(@x, @y, @th, ${LEMLIB_PLANNING_TIMEOUT_MS.boomerang}, {.forwards = @fwd, .lead = @ld, .maxSpeed = @spd, .minSpeed = @minspd}, false);`,
+        forward: "chassis.moveToPoint(@x, @y, @timeout, {.forwards = @fwd, .maxSpeed = @spd, .minSpeed = @minspd}, false);",
+        rotate: "chassis.turnToHeading(@th, @timeout, {.maxSpeed = @spd, .minSpeed = @minspd}, false);",
+        swing: "chassis.swingToHeading(@th, @side, @timeout, {.maxSpeed = @spd, .minSpeed = @minspd}, false);",
+        boomerang: "chassis.moveToPose(@x, @y, @th, @timeout, {.forwards = @fwd, .lead = @ld, .maxSpeed = @spd, .minSpeed = @minspd}, false);",
       },
       // https://github.com/EZ-Robotics/EZ-Template/blob/main/include/EZ-Template/drive/drive.hpp
       "ez-template": {
@@ -142,10 +136,13 @@ export function normalizePlanningTemplateConfiguration(value: unknown): Planning
     if (result.library === "lemlib" || result.library === "jar-template") {
       for (const { type } of PLANNING_MOTION_TYPES) {
         const current = result.templates[result.library][type];
+        const fixedTimeout = current.replace("@timeout", String(DEFAULT_PLANNING_MOTION_TIMEOUT_MS[type]));
         const previous = result.library === "lemlib"
-          ? current.replace(", .minSpeed = @minspd", "")
+          ? fixedTimeout.replace(", .minSpeed = @minspd", "")
           : current.replace("@minspd * 12.0 / 127.0", "chassis.drive_min_voltage");
-        if (saved[type] === previous) saved[type] = current;
+        if (saved[type] === previous || saved[type] === fixedTimeout ||
+            result.library === "lemlib" && saved[type] === current.replace(", .minSpeed = @minspd", ""))
+          saved[type] = current;
       }
       if (result.library === "jar-template" && saved.swing === "chassis.@side(@th);")
         saved.swing = result.templates[result.library].swing;

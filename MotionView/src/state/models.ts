@@ -101,6 +101,8 @@ export interface PlanWaypoint {
 }
 
 export interface PlanWaypointMotion {
+  /** Per-motion timeout in milliseconds, used by ${timeout} / @timeout. */
+  timeoutMs?: number;
   /** Locked Swing side, used by simulation and the lockedDriveSide placeholder. */
   lockedDriveSide?: "left" | "right";
   id: string;

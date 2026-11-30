@@ -6,6 +6,7 @@ import type {
 import { createPlanMotionId } from "./planningState";
 import { planningMotionsForLibrary, supportsPlanningMotion } from "./planningTemplateCapabilities";
 import type { PlanningTemplateLibrary } from "./planningTemplatePresets";
+import { normalizePlanningMotionTimeout } from "./planningMotionTimeouts";
 import {
   getMotionCode,
   getWaypointMotionGroup,
@@ -18,6 +19,7 @@ export interface PlanningMotionDraft {
   readonly type: PlanWaypointIndicatorIcon;
   code: string;
   lockedDriveSide?: "left" | "right";
+  timeoutMs?: number;
 }
 
 /** Modal-local selection; deselected drafts are retained until Confirm or Cancel. */
@@ -44,9 +46,10 @@ export class PlanningMotionSelection {
   }
 
   get result(): PlanWaypointMotion[] {
-    return this.#motions.map(({ id, type, code, lockedDriveSide }) => ({
+    return this.#motions.map(({ id, type, code, lockedDriveSide, timeoutMs }) => ({
       id,
       type,
+      ...(timeoutMs === undefined ? {} : { timeoutMs }),
       ...(type === "swing"
         ? { lockedDriveSide: lockedDriveSide ?? "left" }
         : {}),
@@ -97,5 +100,13 @@ export class PlanningMotionSelection {
   updateCode(id: string, code: string): void {
     const motion = this.#motions.find((entry) => entry.id === id);
     if (motion) motion.code = code;
+  }
+
+  setTimeout(id: string, value: number | undefined): void {
+    const motion = this.#motions.find((entry) => entry.id === id);
+    if (!motion) return;
+    const timeoutMs = normalizePlanningMotionTimeout(value);
+    if (timeoutMs === undefined) delete motion.timeoutMs;
+    else motion.timeoutMs = timeoutMs;
   }
 }

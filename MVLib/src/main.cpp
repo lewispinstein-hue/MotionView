@@ -18,7 +18,7 @@ pros::MotorGroup right_mg({-4, 5, -6},
 
 // Mock objects for autonomous
 pros::MotorGroup intakeMotors({});
-pros::adi::Pneumatics stopperPiston(-1, 'A');
+pros::adi::Pneumatics stopperPiston(-1, 1);
 typedef struct Parameters {float maxSpeed{}; bool forwards{};} Parameters;
 void moveToPoint(float, float, float, Parameters) {} // Function outline: mock PID
 void turnToHeading(float, float, Parameters) {} // Function outline: mock PID

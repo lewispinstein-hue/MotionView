@@ -9,6 +9,7 @@ import { createPlanMotionId } from "./planningState";
 import { isBoomerangWaypoint } from "./planningSegments";
 import { planningMotionsForLibrary, supportsPlanningMotion } from "./planningTemplateCapabilities";
 import type { PlanningTemplateLibrary } from "./planningTemplatePresets";
+import { normalizePlanningMotionTimeout } from "./planningMotionTimeouts";
 
 export const MAX_WAYPOINT_MOTIONS = 2;
 const PREVIOUS_BOOMERANG_DEFAULT =
@@ -77,6 +78,8 @@ export function normalizeWaypointMotions(value: unknown): PlanWaypointMotion[] {
     ids.add(id);
     groups.add(group);
     const motion: PlanWaypointMotion = { id, type: raw.type };
+    const timeoutMs = normalizePlanningMotionTimeout(raw.timeoutMs);
+    if (timeoutMs !== undefined) motion.timeoutMs = timeoutMs;
     if (raw.type === "swing")
       motion.lockedDriveSide =
         raw.lockedDriveSide === "right" ? "right" : "left";

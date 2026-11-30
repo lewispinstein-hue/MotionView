@@ -798,7 +798,7 @@ export class PlanningSidebarView {
       description:
         "One block is generated from each waypoint to the next; " +
         "the final waypoint emits none. Available placeholders: " +
-        "${x}, ${y}, ${theta}, ${distance}, ${iteration}, ${speed}, ${minSpeed} (@minspd), ${forwards}, ${lead} (@ld), and ${lockedDriveSide} (@side)",
+        "${x}, ${y}, ${theta}, ${distance}, ${iteration}, ${speed}, ${minSpeed} (@minspd), ${forwards}, ${lead} (@ld), ${lockedDriveSide} (@side), and ${timeout} (@timeout, per motion in milliseconds)",
       code: previous.forward,
       placeholder: "moveToPoint(${x}, ${y}, ${theta});",
       motionEditor: {

@@ -235,6 +235,7 @@ export class PlanningProjection {
       waypoints: this.session.waypoints,
       configuration: this.session.simulationConfiguration,
       templateLibrary: this.session.templateConfiguration.library,
+      motionTemplates: this.session.motionTemplates,
     };
     const signature = JSON.stringify([
       this.session.activePathId,
@@ -294,6 +295,7 @@ export class PlanningProjection {
         waypoints: structuredClone(live.waypoints),
         configuration: live.configuration,
         templateLibrary: live.templateLibrary,
+        motionTemplates: live.motionTemplates,
       },
     };
     planningTelemetry.simulationRequested(

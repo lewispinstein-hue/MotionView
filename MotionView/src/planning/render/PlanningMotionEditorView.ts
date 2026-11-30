@@ -9,12 +9,12 @@ import {
   editPlanningMotionTemplate,
   editPlanningSwingDriveSide,
   isPlanningTemplateLibrary,
-  LEMLIB_PLANNING_TIMEOUT_MS,
   normalizePlanningTemplateConfiguration,
   type PlanningTemplateConfiguration,
   type PlanningTemplateLibrary,
 } from "../planningTemplatePresets";
 import { supportsPlanningMotion, isVexcodePlanningLibrary } from "../planningTemplateCapabilities";
+import { DEFAULT_PLANNING_MOTION_TIMEOUT_MS, planningMotionTimeoutMs, PLANNING_MOTION_TIMEOUT_LIMITS_MS, usesPlanningMotionTimeout } from "../planningMotionTimeouts";
 
 
 interface PlanningMotionEditorBaseOptions {
@@ -39,8 +39,6 @@ export interface PlanningMotionEditorResult {
 }
 
 const MOTIONS = PLANNING_MOTION_TYPES;
-const MIN_TIMEOUT_MS = 100;
-const MAX_TIMEOUT_MS = 10_000;
 
 /** Owns motion selection and code drafts until Confirm. */
 export class PlanningMotionEditorView {
@@ -52,7 +50,6 @@ export class PlanningMotionEditorView {
   #selectedId: string | null = null;
   #forwards = true;
   #selectedTemplate: PlanWaypointIndicatorIcon = "forward";
-  readonly #timeoutDrafts = new Map<string, number>();
   readonly #codePreview: PlanningMotionCodeEditor;
 
 
@@ -136,7 +133,6 @@ export class PlanningMotionEditorView {
     this.#mode = null;
     this.#selection = null;
     this.#templateConfiguration = null;
-    this.#timeoutDrafts.clear();
     this.dom.templateLibrary.hidden = true;
     this.dom.swingDriveSideFields.hidden = true;
     this.dom.motionPreview.replaceChildren();
@@ -271,7 +267,8 @@ export class PlanningMotionEditorView {
       }
       this.dom.motionPreview.appendChild(side);
     }
-    if (this.#waypointLibrary === "lemlib")
+    if (this.#waypointLibrary === "lemlib" || this.#waypointLibrary === "custom" &&
+        selection.motions.some(motion => usesPlanningMotionTimeout(motion.code) || motion.timeoutMs !== undefined))
       this.dom.motionPreview.appendChild(this.createTimeoutRow(selection.motions));
   }
 
@@ -280,7 +277,7 @@ export class PlanningMotionEditorView {
     row.className = "planWaypointDirection planWaypointTimeouts";
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", "Timeouts");
-    row.title = "Timeout edits are kept only while this dialog is open.";
+    row.title = "${timeout} or @timeout inserts each motion's timeout in milliseconds.";
     const heading = document.createElement("span");
     heading.className = "planWaypointDirectionLabel";
     heading.textContent = "Timeouts";
@@ -288,32 +285,27 @@ export class PlanningMotionEditorView {
 
     const fields = document.createElement("div");
     fields.className = "planWaypointTimeoutFields";
-    for (const { id, type } of motions) {
+    for (const motion of motions) {
+      const { id, type } = motion;
       const name = MOTIONS.find((entry) => entry.type === type)!.name;
-      const defaultTimeout = LEMLIB_PLANNING_TIMEOUT_MS[type];
+      const defaultTimeout = DEFAULT_PLANNING_MOTION_TIMEOUT_MS[type];
       const label = document.createElement("label");
       label.textContent = name;
       const input = document.createElement("input");
       input.className = "settingsInput planWaypointTimeoutInput";
       input.type = "number";
       input.inputMode = "numeric";
-      input.min = String(MIN_TIMEOUT_MS);
-      input.max = String(MAX_TIMEOUT_MS);
+      input.min = String(PLANNING_MOTION_TIMEOUT_LIMITS_MS.min);
+      input.max = String(PLANNING_MOTION_TIMEOUT_LIMITS_MS.max);
       input.step = "1";
-      input.value = String(this.#timeoutDrafts.get(id) ?? defaultTimeout);
+      input.value = String(planningMotionTimeoutMs(motion));
       input.placeholder = String(defaultTimeout);
       input.setAttribute("aria-label", `${name} timeout in milliseconds`);
       input.addEventListener("input", () => {
-        const value = input.valueAsNumber;
-        if (Number.isFinite(value)) {
-          const bounded = Math.min(MAX_TIMEOUT_MS, Math.max(MIN_TIMEOUT_MS, Math.round(value)));
-          this.#timeoutDrafts.set(id, bounded);
-        } else {
-          this.#timeoutDrafts.delete(id);
-        }
+        this.#selection?.setTimeout(id, input.valueAsNumber);
       });
       input.addEventListener("blur", () => {
-        input.value = String(this.#timeoutDrafts.get(id) ?? defaultTimeout);
+        input.value = String(planningMotionTimeoutMs(motion));
       });
       label.appendChild(input);
       fields.appendChild(label);
@@ -382,7 +374,7 @@ export class PlanningMotionEditorView {
   private templateDescription(): string {
     return isVexcodePlanningLibrary(this.#templateConfiguration!.library)
       ? "VEXcode Straight turns toward the next waypoint before driving. @bearing or ${bearing} is its facing heading, including backwards travel; @dist or ${distance} is the segment distance. Turn uses @th for the destination heading."
-      : "Starting code for this motion type." +
+      : "Starting code for this motion type. ${timeout} or @timeout inserts this motion's timeout in milliseconds." +
       (this.#templateConfiguration?.library === "jar-template" ? " JAR chooses travel direction automatically." : "") +
       (this.#selectedTemplate === "swing" ? " ${lockedDriveSide} or @side inserts the Locked Left or Locked Right value chosen for each waypoint." : "");
   }

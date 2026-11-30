@@ -7,10 +7,12 @@ import type {
 } from "./planningTypes";
 import { getPlanNodeEffectiveMethod } from "./planningObjects";
 import type { PlanMotionTemplates } from "../state/models";
-import { createDefaultMotionTemplates, getWaypointCode, normalizeMotionTemplates } from "./planningMotions";
-import { isSegmentForwards, waypointLead } from "./planningSegments";
+import { createDefaultMotionTemplates, getMotionCode, getWaypointCode, normalizeMotionTemplates } from "./planningMotions";
+import { isBoomerangWaypoint, isSegmentForwards, waypointLead } from "./planningSegments";
 import { normalizePlanningMinSpeed, segmentDriveHeading } from "./planningMotionContext";
 import type { PlanningSwingDriveSides, PlanningTemplateLanguage, PlanningTemplateLibrary } from "./planningTemplatePresets";
+import { planningMotionsForLibrary, planningMotionTypeForLibrary } from "./planningTemplateCapabilities";
+import { planningMotionTimeoutMs } from "./planningMotionTimeouts";
 
 const TEMPLATE_SHORTHAND_TOKENS: Readonly<Record<string, string>> = {
   x: "x",
@@ -24,6 +26,7 @@ const TEMPLATE_SHORTHAND_TOKENS: Readonly<Record<string, string>> = {
   ld: "lead",
   side: "lockedDriveSide",
   bearing: "bearing",
+  timeout: "timeout",
 };
 
 export interface BuildPlanExportCodeOptions {
@@ -129,19 +132,13 @@ export function buildPlanExportCode(options: BuildPlanExportCodeOptions) {
   ) => {
     // One pass keeps inserted side values literal, including any @ or ${} text.
     return String(template || "").replace(
-      /\$\{(x|y|theta|distance|iteration|speed|minSpeed|forwards|lead|lockedDriveSide|bearing)\}|(^|[^A-Za-z0-9_])@(x|y|dist|spd|minspd|th|iter|fwd|ld|side|bearing)(?![A-Za-z0-9_])/g,
-      (_, full: string | undefined, prefix: string, short: string) => full
-        ? replacements[full] ?? ""
-        : `${prefix}${replacements[TEMPLATE_SHORTHAND_TOKENS[short]] ?? ""}`,
+      /\$\{(x|y|theta|distance|iteration|speed|minSpeed|forwards|lead|lockedDriveSide|bearing|timeout)\}|(^|[^A-Za-z0-9_])@(x|y|dist|spd|minspd|th|iter|fwd|ld|side|bearing|timeout)(?![A-Za-z0-9_])/g,
+      (match, full: string | undefined, prefix: string, short: string) => full
+        ? replacements[full] ?? match
+        : replacements[TEMPLATE_SHORTHAND_TOKENS[short]] === undefined
+          ? match : `${prefix}${replacements[TEMPLATE_SHORTHAND_TOKENS[short]]}`,
     );
   };
-
-  const renderSegmentTemplate = (
-    template: string,
-    start: Readonly<PlanningWaypoint>,
-    end: Readonly<PlanningWaypoint>,
-    index: number,
-  ) => renderTemplate(template, replacementsForSegment(start, end, index));
 
   const renderNodeTemplate = (template: string, beforeWaypoint: number) => {
     const index = Math.max(0, Math.trunc(beforeWaypoint) - 1);
@@ -176,8 +173,23 @@ export function buildPlanExportCode(options: BuildPlanExportCodeOptions) {
     const start = options.waypoints[i];
     const end = options.waypoints[i + 1];
     if (!start || !end) continue;
-    const template = getWaypointCode(start, motionTemplates, options.templateLibrary);
-    blocks.push(renderSegmentTemplate(template, start, end, i));
+    const replacements = replacementsForSegment(start, end, i);
+    const library = options.templateLibrary ?? "custom";
+    if (Array.isArray(start.motions)) {
+      for (const motion of planningMotionsForLibrary(start.motions, library)) {
+        blocks.push(renderTemplate(getMotionCode(motion, motionTemplates), {
+          ...replacements,
+          timeout: String(planningMotionTimeoutMs(motion)),
+        }));
+      }
+    } else {
+      // Legacy waypoints have one intact code block and use its motion default.
+      const type = planningMotionTypeForLibrary(isBoomerangWaypoint(start) ? "boomerang" : "forward", library);
+      blocks.push(renderTemplate(getWaypointCode(start, motionTemplates, library), {
+        ...replacements,
+        timeout: String(planningMotionTimeoutMs({ type })),
+      }));
+    }
     appendBucketMethods(i + 1);
   }
 

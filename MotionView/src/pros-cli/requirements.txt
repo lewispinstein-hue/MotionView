@@ -12,7 +12,7 @@ colorama
 pyzmq
 cobs
 scan-build==2.0.13
-sentry-sdk
+sentry-sdk>=2,<3
 observable
 pypng==0.0.20
 pyinstaller

@@ -6,7 +6,7 @@ import { isSegmentForwards } from "./planningSegments";
 import { restorePlanningMotionEdits } from "./planningTemplateCapabilities";
 
 const WAYPOINT_PLACEHOLDERS =
-  "The code that this waypoint will generate. ${x}, ${y}, and ${theta} use the destination; ${speed}, ${forwards}, ${lead}, and ${lockedDriveSide} use this waypoint. Lead is 0 for straight segments.";
+  "The code that this waypoint will generate. ${x}, ${y}, and ${theta} use the destination; ${speed}, ${forwards}, ${lead}, and ${lockedDriveSide} use this waypoint. ${timeout} or @timeout uses each motion's timeout in milliseconds. Lead is 0 for straight segments.";
 
 /** Opens the shared code editor for a single waypoint and applies its content atomically. */
 export class PlanningWaypointEditor {

@@ -10,7 +10,9 @@ import { angleError } from "./planningSimulationControllers";
 import { createPlanningSimulationController } from "./planningSimulationController";
 import { PlanningPreviewDrivetrain } from "./planningPreviewDrivetrain";
 import { planningMotionsForLibrary, isVexcodePlanningLibrary, supportsPlanningMinSpeed } from "./planningTemplateCapabilities";
-import { LEMLIB_PLANNING_TIMEOUT_MS, type PlanningTemplateLibrary } from "./planningTemplatePresets";
+import type { PlanningTemplateLibrary } from "./planningTemplatePresets";
+import { planningMotionTimeoutMs, usesPlanningMotionTimeout } from "./planningMotionTimeouts";
+import { getMotionCode } from "./planningMotions";
 import type {
   PlanningSimulationRequest,
   PlanningSimulationResult,
@@ -61,11 +63,14 @@ function motionTimeoutMs(request: PlanningSimulationRequest, motion: Readonly<Pl
       : motion.type === "swing" ? config.jarSwingTimeoutMs : config.jarDriveTimeoutMs;
     return timeout || undefined; // JAR uses zero for an unlimited motion.
   }
-  // The built-in LemLib command has a known timeout. Overrides can use a
-  // different one, and their source is intentionally opaque to the preview.
-  if (config.previewModel === "lemlib" && request.templateLibrary === "lemlib" &&
-      motion.overrideCode === undefined) {
-    return LEMLIB_PLANNING_TIMEOUT_MS[motion.type];
+  // Only the preset or an explicit timeout placeholder has known semantics;
+  // arbitrary numbers in edited code remain opaque to the preview.
+  const code = request.motionTemplates
+    ? getMotionCode(motion, request.motionTemplates) : motion.overrideCode ?? "";
+  if (config.previewModel === "lemlib" &&
+      (request.templateLibrary === "lemlib" && motion.overrideCode === undefined ||
+        usesPlanningMotionTimeout(code))) {
+    return planningMotionTimeoutMs(motion);
   }
   return undefined;
 }
