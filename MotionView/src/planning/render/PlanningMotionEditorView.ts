@@ -14,7 +14,7 @@ import {
   type PlanningTemplateLibrary,
 } from "../planningTemplatePresets";
 import { supportsPlanningMotion, isVexcodePlanningLibrary } from "../planningTemplateCapabilities";
-import { DEFAULT_PLANNING_MOTION_TIMEOUT_MS, planningMotionTimeoutMs, PLANNING_MOTION_TIMEOUT_LIMITS_MS, usesPlanningMotionTimeout } from "../planningMotionTimeouts";
+import { DEFAULT_PLANNING_MOTION_TIMEOUT_MS, planningMotionTimeoutMs, PLANNING_MOTION_TIMEOUT_LIMITS_MS } from "../planningMotionTimeouts";
 
 
 interface PlanningMotionEditorBaseOptions {
@@ -267,8 +267,7 @@ export class PlanningMotionEditorView {
       }
       this.dom.motionPreview.appendChild(side);
     }
-    if (this.#waypointLibrary === "lemlib" || this.#waypointLibrary === "custom" &&
-        selection.motions.some(motion => usesPlanningMotionTimeout(motion.code) || motion.timeoutMs !== undefined))
+    if (this.#waypointLibrary === "lemlib" || this.#waypointLibrary === "custom")
       this.dom.motionPreview.appendChild(this.createTimeoutRow(selection.motions));
   }
 
