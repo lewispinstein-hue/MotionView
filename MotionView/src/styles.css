@@ -4072,6 +4072,21 @@ body:not(.mode-planning) #rightPlanning {
   margin-top: 12px;
 }
 
+.planSimulationPIDActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.planSimulationPIDActions .iconBtn {
+  flex: 0 0 auto;
+  font-size: 12px;
+}
+
+.planSimulationPIDActions .settingsDescription {
+  margin: 0;
+}
+
 .planSimulationField {
   display: grid;
   gap: 5px;

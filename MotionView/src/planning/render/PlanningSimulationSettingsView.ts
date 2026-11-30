@@ -2,7 +2,7 @@ import type { PlanningFeature } from "../PlanningFeature";
 import { getCurrentUnits } from "../../shared/units";
 import { applyPlanningLibraryPreset, normalizePlanningMotorWatts, JAR_TIMEOUT_LIMITS_MS, PLANNING_MOTOR_WATTS, PLANNING_SIMULATION_MODELS,
   type PlanningControllerModel, type PlanningPIDRole, type PlanningSimulationConfiguration,
-  type PlanningSimulationLibrary } from "../planningSimulationConfiguration";
+  type PlanningSimulationConfigurationUpdate, type PlanningSimulationLibrary } from "../planningSimulationConfiguration";
 import { simulationInputNumber, simulationInputUnit, type SimulationInputDimension } from "./planningSimulationInputUnits";
 
 type NumericKey = { [K in keyof PlanningSimulationConfiguration]: PlanningSimulationConfiguration[K] extends number ? K : never }[keyof PlanningSimulationConfiguration];
@@ -49,11 +49,20 @@ export class PlanningSimulationSettingsView {
   #model!: HTMLSelectElement;
   #customDescription!: HTMLParagraphElement;
   #jarTimeoutSettings!: HTMLDivElement;
+  #tunePID!: HTMLButtonElement;
+  #tuningStatus!: HTMLParagraphElement;
+  #tuningWorker: Worker | null = null;
+  #tuningConfiguration: string | null = null;
   constructor(private readonly planning: PlanningFeature, private readonly content: HTMLElement) {}
   bind(): void {
     this.build(); this.render(true);
     this.planning.events.documentChanged.subscribe(({ kind }) => {
-      if (["simulation-configuration", "history", "imported", "cleared"].includes(kind)) this.render(kind !== "simulation-configuration");
+      if (!["simulation-configuration", "history", "imported", "cleared"].includes(kind)) return;
+      if (this.#tuningWorker) {
+        if (kind !== "simulation-configuration" || this.#tuningConfiguration !== JSON.stringify(this.planning.simulationConfiguration))
+          this.cancelPIDTuning("Settings changed. Run Auto-tune PID again to use the new settings.");
+      } else this.setTuningStatus("");
+      this.render(kind !== "simulation-configuration");
     });
   }
   render(force = false): void {
@@ -62,6 +71,11 @@ export class PlanningSimulationSettingsView {
     force ||= units !== this.#units;
     this.#units = units;
     this.#preset.value = config.library; this.#model.value = config.previewModel;
+    this.#tunePID.disabled = config.previewModel === "vexcode" || this.#tuningWorker !== null;
+    this.#tunePID.textContent = this.#tuningWorker ? "Tuning PID…" : "Auto-tune PID";
+    this.#tunePID.title = config.previewModel === "vexcode"
+      ? "VEXcode's preview does not use PID gains."
+      : "Find stable PID gains for the current simulated drivetrain and controller model.";
     this.#model.disabled = config.library !== "custom";
     this.#jarTimeoutSettings.hidden = config.previewModel !== "jar-template";
     this.#customDescription.hidden = !["custom", "jar-template", "vexcode"].includes(config.previewModel);
@@ -124,6 +138,17 @@ export class PlanningSimulationSettingsView {
     const hint = document.createElement("p"); hint.className = "settingsDescription";
     hint.textContent = "Use theoretical speed at rated motor RPM. PID gains use the library’s native units and are not converted with app units. Defaults are preview assumptions, not recommended robot tuning.";
     this.content.appendChild(hint);
+    const tuning = document.createElement("div"); tuning.className = "planSimulationPIDActions";
+    this.#tunePID = document.createElement("button"); this.#tunePID.type = "button";
+    this.#tunePID.id = "settingsPlanSimulationTunePID";
+    this.#tunePID.className = "iconBtn secondaryBtn";
+    this.#tunePID.addEventListener("click", () => this.startPIDTuning());
+    const tuningHint = document.createElement("p"); tuningHint.className = "settingsDescription";
+    tuningHint.textContent = "Auto-tune tests PID gains using the robot settings above. It aims for less overshoot and smoother settling in the preview; real robot tuning can differ.";
+    tuning.append(this.#tunePID, tuningHint); this.content.appendChild(tuning);
+    this.#tuningStatus = document.createElement("p"); this.#tuningStatus.className = "settingsDescription";
+    this.#tuningStatus.setAttribute("role", "status"); this.#tuningStatus.setAttribute("aria-live", "polite");
+    this.#tuningStatus.hidden = true; this.content.appendChild(this.#tuningStatus);
     for (const [key, title, models] of PID_ROWS) {
       const row = document.createElement("div"); row.className = "planSimulationPID";
       row.dataset.pidModel = models.join(" "); row.dataset.pidRole = key;
@@ -147,6 +172,48 @@ export class PlanningSimulationSettingsView {
     const note = document.createElement("p"); note.className = "settingsDescription";
     note.textContent = "Presets reset library tuning while preserving robot specifications and every PID value. Physical assumptions and settling rules use built-in defaults. These settings do not change exported code.";
     this.content.appendChild(note);
+  }
+  private startPIDTuning(): void {
+    if (this.#tuningWorker || this.planning.simulationConfiguration.previewModel === "vexcode") return;
+    const configuration = this.planning.simulationConfiguration;
+    this.#tuningConfiguration = JSON.stringify(configuration);
+    this.setTuningStatus("Testing gains for the simulated drivetrain…");
+    try {
+      const worker = new Worker(new URL("../planningSimulationPIDTuning.worker.ts", import.meta.url), { type: "module" });
+      this.#tuningWorker = worker;
+      worker.onmessage = (event: MessageEvent<{ gains?: PlanningSimulationConfigurationUpdate; error?: string }>) => {
+        if (this.#tuningWorker !== worker) return;
+        const current = this.#tuningConfiguration === JSON.stringify(this.planning.simulationConfiguration);
+        this.cancelPIDTuning("");
+        if (!current) {
+          this.setTuningStatus("Settings changed. Run Auto-tune PID again to use the new settings.");
+          return;
+        }
+        if (!event.data.gains || event.data.error) {
+          this.setTuningStatus("PID tuning could not finish. Your settings have not changed.");
+          return;
+        }
+        // One transaction keeps every tuned row together in autosave and undo.
+        this.planning.setSimulationConfiguration(event.data.gains);
+        this.render(true);
+        this.setTuningStatus("Simulation PID updated. Undo restores your previous gains.");
+      };
+      worker.onerror = () => {
+        if (this.#tuningWorker === worker)
+          this.cancelPIDTuning("PID tuning could not finish. Your settings have not changed.");
+      };
+      worker.postMessage(configuration);
+      this.render();
+    } catch {
+      this.cancelPIDTuning("PID tuning could not finish. Your settings have not changed.");
+    }
+  }
+  private cancelPIDTuning(message: string): void {
+    this.#tuningWorker?.terminate(); this.#tuningWorker = null; this.#tuningConfiguration = null;
+    this.setTuningStatus(message); this.render();
+  }
+  private setTuningStatus(message: string): void {
+    this.#tuningStatus.textContent = message; this.#tuningStatus.hidden = !message;
   }
   private commit(key: string, input: HTMLInputElement): void {
     if (input.disabled) return;
@@ -172,6 +239,9 @@ export class PlanningSimulationSettingsView {
     const input = document.createElement("input"); input.type = "number"; input.required = true; input.step = "any";
     input.min = String(min); input.max = String(max); input.className = "settingsInput";
     input.id = `settingsPlanSimulation-${key}`; input.setAttribute("aria-label", title);
+    input.addEventListener("input", () => {
+      if (this.#tuningWorker) this.cancelPIDTuning("Settings changed. Run Auto-tune PID again to use the new settings.");
+    });
     input.addEventListener("blur", () => this.commit(key, input));
     input.addEventListener("keydown", event => {
       if (event.key === "Enter") { event.preventDefault(); event.stopPropagation(); this.commit(key, input); }

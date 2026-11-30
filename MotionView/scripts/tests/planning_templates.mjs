@@ -17,6 +17,7 @@ import { runPlanningNativeControllerTests } from "./planning_native_controller_c
 import { runPlanningDrivetrainResponseTests } from "./planning_drivetrain_response_cases.mjs";
 import { runPlanningTelemetryTests } from "./planning_telemetry_cases.mjs";
 import { runPlanningTimeoutTests } from "./planning_timeout_cases.mjs";
+import { runPlanningPIDTuningTests } from "./planning_pid_tuning_cases.mjs";
 
 function format(value, decimals = 3) {
   const fixed = Number(value).toFixed(decimals);
@@ -706,6 +707,7 @@ try {
   await runPlanningDrivetrainResponseTests(server);
   await runPlanningTelemetryTests(server);
   await runPlanningTimeoutTests(server);
+  await runPlanningPIDTuningTests(server);
   await runPlanningSwingTemplateTests(server);
   await runPlanningVexcodeTests(server);
   console.log("Planning template and motion regression tests passed.");

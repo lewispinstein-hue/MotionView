@@ -1,5 +1,9 @@
 import type { PreviewDrivetrainState } from "./planningPreviewDrivetrain";
-import type { PlanMotionTemplates, PlanWaypoint, PlanWaypointMotion } from "../state/models";
+import type {
+  PlanMotionTemplates,
+  PlanWaypoint,
+  PlanWaypointMotion,
+} from "../state/models";
 import type { PlanningSimulationConfiguration } from "./planningSimulationConfiguration";
 import type { PlanningTemplateLibrary } from "./planningTemplatePresets";
 
@@ -16,13 +20,26 @@ export interface SimulationSample extends PreviewPose {
   readonly angularVelocity: number;
 }
 /** Completed means a motion finished with a remaining target offset. */
-export type SimulationOutcome = "reached" | "completed" | "missed" | "stalled" | "incomplete";
+export type SimulationOutcome =
+  | "reached"
+  | "completed"
+  | "missed"
+  | "stalled"
+  | "incomplete";
+
 export interface SimulationCompletionOffset {
-  readonly reason: "settling" | "minimum-speed" | "target-plane" | "distance-drive" | "coast";
+  readonly reason:
+    | "settling"
+    | "minimum-speed"
+    | "target-plane"
+    | "distance-drive"
+    | "coast";
+
   readonly motionType: PlanWaypointMotion["type"];
   /** Inches for translation, degrees for rotation. */
   readonly error: number;
 }
+
 export interface SimulatedMotion {
   readonly motionId: string;
   readonly type: PlanWaypointMotion["type"];
@@ -31,6 +48,7 @@ export interface SimulatedMotion {
   readonly outcome: SimulationOutcome;
   readonly targetError: number;
 }
+
 export interface SimulatedSection {
   readonly key: string;
   readonly drivetrainState: PreviewDrivetrainState;
@@ -39,11 +57,13 @@ export interface SimulatedSection {
   readonly outcome: SimulationOutcome;
   readonly completionOffset?: SimulationCompletionOffset;
 }
+
 export interface PlanningSimulationResult {
   readonly sections: readonly SimulatedSection[];
   readonly duration: number;
   readonly complete: boolean;
 }
+
 export interface PlanningSimulationRequest {
   readonly waypoints: readonly PlanWaypoint[];
   readonly configuration: PlanningSimulationConfiguration;

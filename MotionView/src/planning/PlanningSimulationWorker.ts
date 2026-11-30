@@ -1,4 +1,7 @@
-import type { PlanningSimulationRequest, PlanningSimulationResult } from "./planningSimulationTypes";
+import type {
+  PlanningSimulationRequest,
+  PlanningSimulationResult,
+} from "./planningSimulationTypes";
 import type { PlanningSimulationFailure } from "../telemetry/planningTelemetry";
 
 export interface PlanningSimulationJob {
@@ -17,8 +20,14 @@ export class PlanningSimulationWorker {
   #seed: PlanningSimulationResult | undefined;
 
   constructor(
-    private readonly completed: (job: PlanningSimulationJob, result: PlanningSimulationResult) => void,
-    private readonly failed: (job: PlanningSimulationJob, reason: PlanningSimulationFailure) => void,
+    private readonly completed: (
+      job: PlanningSimulationJob,
+      result: PlanningSimulationResult,
+    ) => void,
+    private readonly failed: (
+      job: PlanningSimulationJob,
+      reason: PlanningSimulationFailure,
+    ) => void,
   ) {}
 
   request(job: PlanningSimulationJob, seed: PlanningSimulationResult): void {
@@ -28,7 +37,9 @@ export class PlanningSimulationWorker {
     this.dispatch();
   }
 
-  clearQueued(): void { this.#queued = null; }
+  clearQueued(): void {
+    this.#queued = null;
+  }
 
   private dispatch(): void {
     if (this.#running || !this.#queued) return;
@@ -38,9 +49,14 @@ export class PlanningSimulationWorker {
     try {
       const fresh = !this.#worker;
       if (!this.#worker) {
-        const worker = new Worker(new URL("./planningSimulation.worker.ts", import.meta.url), { type: "module" });
+        const worker = new Worker(
+          new URL("./planningSimulation.worker.ts", import.meta.url),
+          { type: "module" },
+        );
         this.#worker = worker;
-        worker.onmessage = (event: MessageEvent<{ result?: PlanningSimulationResult }>) => {
+        worker.onmessage = (
+          event: MessageEvent<{ result?: PlanningSimulationResult }>,
+        ) => {
           if (this.#worker !== worker || !this.#running) return;
           const finished = this.#running;
           this.#running = null;
@@ -56,7 +72,8 @@ export class PlanningSimulationWorker {
         worker.onerror = () => {
           if (this.#worker !== worker || !this.#running) return;
           const failed = this.#running;
-          this.#running = null; this.#worker = null;
+          this.#running = null;
+          this.#worker = null;
           worker.terminate();
           this.failed(failed, "worker_error");
           this.dispatch();
@@ -64,10 +81,14 @@ export class PlanningSimulationWorker {
       }
       // The worker retains its previous result between updates. Only seed it
       // when starting/restarting, rather than copying a whole route every frame.
-      this.#worker.postMessage({ request: job.request, ...(fresh ? { previous: this.#seed } : {}) });
+      this.#worker.postMessage({
+        request: job.request,
+        ...(fresh ? { previous: this.#seed } : {}),
+      });
     } catch {
       this.#running = null;
-      this.#worker?.terminate(); this.#worker = null;
+      this.#worker?.terminate();
+      this.#worker = null;
       this.failed(job, "dispatch_error");
       this.dispatch();
     }
