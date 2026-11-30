@@ -43,7 +43,7 @@ function format(value: unknown, decimals = 2): string {
 }
 
 const METHOD_TEMPLATE_DESCRIPTION =
-  "Available placeholders: ${x}, ${y}, ${theta}, ${distance}, ${iteration}, ${speed}, ${minSpeed} (@minspd), ${forwards}, ${lead} (@ld), and ${lockedDriveSide} (@side)";
+  "Template variables can be used here, e.g. @x or ${theta}.";
 
 interface ActiveMethodReorder {
   readonly objectId: string;
