@@ -1,4 +1,5 @@
 import { captureScrollAnchor, restoreScrollAnchor } from "../scrollAnchor";
+import { requestDrawAll } from "../../render/renderScheduler";
 import type { ViewingListsDom } from "../ViewingDom";
 import type { ViewingFeature } from "../ViewingFeature";
 import type { WaypointEventView, WaypointView } from "../viewingTypes";
@@ -89,7 +90,10 @@ export class WaypointListView {
   ) {}
 
   bind(): void {
-    this.dom.waypointSort.addEventListener("change", () => this.render());
+    this.dom.waypointSort.addEventListener("change", () => {
+      this.render();
+      requestDrawAll();
+    });
   }
 
   get itemCount(): number {
@@ -102,8 +106,9 @@ export class WaypointListView {
 
   filterMatches(waypoint: WaypointView): boolean {
     return (
-      !this.#searchTerm ||
-      waypoint.events.some((event) => this.searchMatches(waypoint, event))
+      (this.dom.waypointSort.value !== "active" || waypoint.active) &&
+      (!this.#searchTerm ||
+        waypoint.events.some((event) => this.searchMatches(waypoint, event)))
     );
   }
 

@@ -129,7 +129,7 @@ export class ViewingFieldView implements ViewingFieldLayer {
 
   drawWaypointOffset(pose: Readonly<FieldPose> | null): void {
     const waypoint = this.selectedWaypoint();
-    if (!pose || !waypoint) return;
+    if (!pose || !waypoint || !this.waypointList.filterMatches(waypoint)) return;
     const context = this.field.ctx;
     const start = this.field.worldToScreen(pose.x, pose.y);
     const target = this.viewing.projection.waypointTarget(waypoint);
