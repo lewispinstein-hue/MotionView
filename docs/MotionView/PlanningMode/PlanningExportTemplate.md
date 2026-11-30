@@ -29,6 +29,7 @@ Use either the long form or its shorthand. For example, `${theta}` and `@th` pro
 | `${lead}` | `@ld` | Boomerang lead at departure, from `0` to `1`, used to shape the approach. Defaults to `0.6` for a boomerang without a lead setting and `0` when no lead applies. | Boomerang lead at the context waypoint. |
 | `${lockedDriveSide}` | `@side` | The selected template library's code for the locked side of the first Swing motion at departure. Defaults to the library's Locked Left value. | The same lookup at the context waypoint. |
 | `${bearing}` | `@bearing` | The heading the robot should face for a straight drive along the segment, in degrees. Includes a 180° adjustment for reverse travel. | The facing heading for travel from the context waypoint to the next waypoint. |
+| `${timeout}` | `@timeout` | The timeout value for the correct Motion Type. Only available for LemLib and Custom Code Templates. |
 
 For a placed method, the **context waypoint** is the waypoint immediately to its left on the timeline. A method placed before the first waypoint uses that first waypoint. For example, a method placed between A and B uses A's coordinates even though it appears after the A-to-B motion code in the export.
 
