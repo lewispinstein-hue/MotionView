@@ -136,7 +136,7 @@ export class PlanningSimulationSettingsView {
     const robot = this.grid(); this.content.appendChild(robot);
     for (const field of ROBOT_FIELDS) this.addField(robot, field);
     const hint = document.createElement("p"); hint.className = "settingsDescription";
-    hint.textContent = "Use theoretical speed at rated motor RPM. PID gains use the library’s native units and are not converted with app units. Defaults are preview assumptions, not recommended robot tuning.";
+    hint.textContent = "Use theoretical speed at rated motor RPM. Defaults are preview assumptions, not recommended robot tuning.";
     this.content.appendChild(hint);
     const tuning = document.createElement("div"); tuning.className = "planSimulationPIDActions";
     this.#tunePID = document.createElement("button"); this.#tunePID.type = "button";
@@ -144,7 +144,7 @@ export class PlanningSimulationSettingsView {
     this.#tunePID.className = "iconBtn secondaryBtn";
     this.#tunePID.addEventListener("click", () => this.startPIDTuning());
     const tuningHint = document.createElement("p"); tuningHint.className = "settingsDescription";
-    tuningHint.textContent = "Auto-tune tests PID gains using the robot settings above. It aims for less overshoot and smoother settling in the preview; real robot tuning can differ.";
+    tuningHint.textContent = "Auto-tune is based off of the robot settings above. Actual robot values likely differ.";
     tuning.append(this.#tunePID, tuningHint); this.content.appendChild(tuning);
     this.#tuningStatus = document.createElement("p"); this.#tuningStatus.className = "settingsDescription";
     this.#tuningStatus.setAttribute("role", "status"); this.#tuningStatus.setAttribute("aria-live", "polite");
