@@ -10,6 +10,10 @@ info() {
   printf '\033[32m[MVLib]\033[0m %s\n' "$*"
 }
 
+warn() {
+  printf '[MVLib] Warning: %s\n' "$*" >&2
+}
+
 die() {
   printf '\033[31m[MVLib]\033[0m Error: %s\n' "$*" >&2
   exit 1
@@ -48,29 +52,49 @@ archive_replaced=0
 
 cleanup() {
   local status=$?
+  local preserve_work_dir=0
   trap - EXIT
   set +e
 
   if (( status != 0 )); then
-    if (( source_moved )) && [[ -d "$source_backup" && ! -e "$source_dir" ]]; then
-      mv "$source_backup" "$source_dir"
-      info "Restored $SOURCE_RELATIVE_PATH after the failed cache attempt."
+    if (( source_moved )) && [[ -d "$source_backup" ]]; then
+      if [[ -e "$source_dir" || -L "$source_dir" ]]; then
+        preserve_work_dir=1
+        warn "Could not restore $SOURCE_RELATIVE_PATH because the destination already exists."
+      elif mv "$source_backup" "$source_dir"; then
+        info "Restored $SOURCE_RELATIVE_PATH after the failed cache attempt."
+      else
+        preserve_work_dir=1
+        warn "Could not restore $SOURCE_RELATIVE_PATH."
+      fi
     fi
 
     if (( archive_replaced )); then
       if [[ -f "$archive_backup" ]]; then
-        mv -f "$archive_backup" "$archive_path"
-        info "Restored the previous MVLib archive after the failed cache attempt."
+        if mv -f "$archive_backup" "$archive_path"; then
+          info "Restored the previous MVLib archive after the failed cache attempt."
+        else
+          preserve_work_dir=1
+          warn "Could not restore the previous MVLib archive."
+        fi
       else
-        rm -f "$archive_path"
-        info "Removed the unverified MVLib archive after the failed cache attempt."
+        if rm -f "$archive_path"; then
+          info "Removed the unverified MVLib archive after the failed cache attempt."
+        else
+          preserve_work_dir=1
+          warn "Could not remove the unverified MVLib archive."
+        fi
       fi
     fi
   fi
 
   rm -f "$build_rules"
   rm -f "$temporary_archive_path"
-  rm -rf "$work_dir"
+  if (( preserve_work_dir )); then
+    warn "Recovery files kept at: $work_dir"
+  else
+    rm -rf "$work_dir"
+  fi
   exit "$status"
 }
 trap cleanup EXIT

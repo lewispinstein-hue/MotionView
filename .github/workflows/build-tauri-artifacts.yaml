@@ -193,6 +193,9 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: MVLib caching script regressions
+        run: python -m unittest discover -s ../MVLib/tests/scripts -v
+
       - name: Inject Validated Version into tauri.conf.json
         run: |
           # Use the sanitized app_version from the validate job

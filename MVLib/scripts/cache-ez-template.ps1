@@ -41,7 +41,7 @@ function Invoke-ProsMake {
 
 $projectRoot = (Get-Location).Path
 while (-not (Test-Path -LiteralPath (Join-Path $projectRoot 'project.pros') -PathType Leaf)) {
-    $parent = Split-Path -LiteralPath $projectRoot -Parent
+    $parent = Split-Path -LiteralPath $projectRoot
     if ([string]::IsNullOrEmpty($parent) -or $parent -eq $projectRoot) {
         Fail 'Run this command from a PROS project or one of its subdirectories.'
     }
@@ -80,6 +80,7 @@ $sourceBackup = $null
 $archiveBackup = $null
 $sourceMoved = $false
 $archiveReplaced = $false
+$preserveWorkDir = $false
 
 $makeRules = @'
 MVLIB_CACHE_ARCHIVE := $(FWDIR)/libmvlib.a.tmp
@@ -96,7 +97,7 @@ mvlib-cache: $(MVLIB_CACHE_OBJECTS)
 	$(AR) rcs "$(MVLIB_CACHE_ARCHIVE)" $(MVLIB_CACHE_OBJECTS)
 '@
 
-Push-Location $projectRoot
+Push-Location -LiteralPath $projectRoot
 try {
     New-Item -ItemType Directory -Path $workDir | Out-Null
     [System.IO.File]::WriteAllText($buildRules, $makeRules, [System.Text.Encoding]::ASCII)
@@ -132,27 +133,53 @@ try {
     Write-Info "Cached MVLib at $archiveRelativePath and removed $sourceRelativePath."
 }
 catch {
-    if ($sourceMoved -and (Test-Path -LiteralPath $sourceBackup -PathType Container) -and -not (Test-Path -LiteralPath $sourceDir)) {
-        Move-Item -LiteralPath $sourceBackup -Destination $sourceDir
-        Write-Info "Restored $sourceRelativePath after the failed cache attempt."
+    $failure = $_
+    if ($sourceMoved -and (Test-Path -LiteralPath $sourceBackup -PathType Container)) {
+        if (Test-Path -LiteralPath $sourceDir) {
+            $preserveWorkDir = $true
+            Write-Warning "Could not restore $sourceRelativePath because the destination already exists."
+        }
+        else {
+            try {
+                Move-Item -LiteralPath $sourceBackup -Destination $sourceDir
+                Write-Info "Restored $sourceRelativePath after the failed cache attempt."
+            }
+            catch {
+                $preserveWorkDir = $true
+                Write-Warning ("Could not restore {0}: {1}" -f $sourceRelativePath, $_.Exception.Message)
+            }
+        }
     }
 
     if ($archiveReplaced) {
-        if ($null -ne $archiveBackup -and (Test-Path -LiteralPath $archiveBackup -PathType Leaf)) {
-            Copy-Item -LiteralPath $archiveBackup -Destination $archivePath -Force
-            Write-Info 'Restored the previous MVLib archive after the failed cache attempt.'
+        try {
+            if ($null -ne $archiveBackup -and (Test-Path -LiteralPath $archiveBackup -PathType Leaf)) {
+                Copy-Item -LiteralPath $archiveBackup -Destination $archivePath -Force
+                Write-Info 'Restored the previous MVLib archive after the failed cache attempt.'
+            }
+            else {
+                if (Test-Path -LiteralPath $archivePath) {
+                    Remove-Item -LiteralPath $archivePath -Force
+                }
+                Write-Info 'Removed the unverified MVLib archive after the failed cache attempt.'
+            }
         }
-        else {
-            Remove-Item -LiteralPath $archivePath -Force -ErrorAction SilentlyContinue
-            Write-Info 'Removed the unverified MVLib archive after the failed cache attempt.'
+        catch {
+            $preserveWorkDir = $true
+            Write-Warning "Could not restore the previous MVLib archive: $($_.Exception.Message)"
         }
     }
 
-    throw
+    throw $failure
 }
 finally {
     Remove-Item -LiteralPath $temporaryArchivePath -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath $buildRules -Force -ErrorAction SilentlyContinue
-    Remove-Item -LiteralPath $workDir -Recurse -Force -ErrorAction SilentlyContinue
+    if ($preserveWorkDir) {
+        Write-Warning "Recovery files kept at: $workDir"
+    }
+    else {
+        Remove-Item -LiteralPath $workDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
     Pop-Location
 }
