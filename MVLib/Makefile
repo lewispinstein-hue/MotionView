@@ -13,8 +13,8 @@ SRCDIR=$(ROOT)/src
 INCDIR=$(ROOT)/include
 
 WARNFLAGS+=
-EXTRA_CFLAGS +=
-EXTRA_CXXFLAGS +=
+EXTRA_CFLAGS += -O3
+EXTRA_CXXFLAGS += -O3
 EXTRA_CXXFLAGS += -Wno-analyzer-use-of-uninitialized-value
 
 # Set to 1 to enable hot/cold linking
