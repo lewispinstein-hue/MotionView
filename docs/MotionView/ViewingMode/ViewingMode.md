@@ -32,7 +32,7 @@ In the right sidebar, there is a Logs tab. Here you can view the logs for the ro
 
 
 ## Watches
-In the right sidebar, there is a Watches tab. Here you can view the watches for the robot and filter them by level and name.
+In the right sidebar, there is a Watches tab. Here you can view the watches for the robot and filter them by level and name. Hold `Shift` while scrubbing to activate Shift Sync, which highlights the most recent event in the sidebar.
 
 ### Pinning
 By clicking the pin icon on a watch, you spawn a small floating UI widget that can be dragged around the screen to make it easy to view the value of that variable at any time.
