@@ -14,7 +14,7 @@
 #include "mvlib/core.hpp" // IWYU pragma: keep
 #include "mvlib/types.hpp" // IWYU pragma: keep
 #include "mvlib/private/getOdomProvider.hpp"
-#include "okapi/api.h" // IWYU pragma: keep
+#include "okapi/api.hpp" // IWYU pragma: keep
 
 #include <optional>
 
@@ -68,7 +68,7 @@ inline void setOdom(okapi::OdomChassisController *chassis,
 
     const float xIn   = s.x.convert(units);
     const float yIn   = s.y.convert(units);
-    const float thDeg = s.theta.convert(okapi::deg);
+    const float thDeg = s.theta.convert(okapi::degree);
 
     return Pose{xIn, yIn, thDeg};
   }, detail::OdomProvider::okApi);

@@ -844,8 +844,8 @@ private:
   // Timings may be updated while the logger task is running.
   std::atomic<uint32_t> m_sdBufferFlushInterval{1000};
   std::atomic<uint32_t> m_stdoutBufferFlushInterval{400};
-  std::atomic<uint32_t> m_sdPollingRate{80};
-  std::atomic<uint32_t> m_terminalPollingRate{100};
+  std::atomic<uint32_t> m_sdPollingRate{60};
+  std::atomic<uint32_t> m_terminalPollingRate{80};
   std::atomic<uint32_t> m_rosterSyncAllInterval{8000};
 
   std::atomic<bool> m_pauseRequested{false};
