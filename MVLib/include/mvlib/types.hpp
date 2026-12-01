@@ -77,7 +77,7 @@ struct LoggerTimings {
    *          connection to be completely dropped and cease logging
    *          or transmission lag.
    */
-  uint32_t terminalPollingRate = 100;
+  uint32_t terminalPollingRate = 80;
 
   /**
    * @brief Controls periodic pose telemetry while terminal output is disabled.
@@ -87,7 +87,7 @@ struct LoggerTimings {
    *       direct log calls. SD flushing is controlled by
    *       sdBufferFlushInterval.
    */
-  uint32_t sdPollingRate = 80;
+  uint32_t sdPollingRate = 60;
 
   /**
    * @brief Minimum interval between watch and waypoint roster sync beacons.
