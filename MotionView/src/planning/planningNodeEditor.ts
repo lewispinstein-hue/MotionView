@@ -3,7 +3,7 @@ import type { PlanningFeature } from "./PlanningFeature";
 import { getPlanNodeEffectiveMethod } from "./planningObjects";
 
 const NODE_TEMPLATE_DESCRIPTION =
-  "These code changes only apply to this placed node. Available placeholders: ${x}, ${y}, ${theta}, ${distance}, ${iteration}, ${speed}, ${forwards}, ${lead} (@ld), and ${lockedDriveSide} (@side)";
+  "These code changes only apply to this placed node.";
 
 export async function editPlanningNode(
   planning: PlanningFeature,
