@@ -631,14 +631,14 @@ window.$docsify = {
   repo: 'lewispinstein-hue/MotionView',
   routerMode: 'history',
   relativePath: true,
-  loadSidebar: '_sidebar.md?v=2026-09-14-planning-mode-v6',
+  loadSidebar: '_sidebar.md?v=2026-12-01-changelogs-v1',
   alias: {
     '/': '/Home.md',
     '/README': '/Home.md',
     '/README.md': '/Home.md',
     '/.*/README': '/Home.md',
     '/.*/README.md': '/Home.md',
-    '/.*/_sidebar.md': '/_sidebar.md?v=2026-09-14-planning-mode-v6'
+    '/.*/_sidebar.md': '/_sidebar.md?v=2026-12-01-changelogs-v1'
   },
   subMaxLevel: 0,
   auto2top: true,

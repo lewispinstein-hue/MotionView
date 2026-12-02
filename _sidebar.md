@@ -34,6 +34,6 @@
   - [SD Logging](/docs/MVLib/SDLogging.md)
   - [Updating to v3.0.0](/docs/MVLib/UpdatingTo-v3.0.0.md)
   - Changelog
-    - [v3.0.1](docs/MVLib/Changelog/v3.0.1.md)
+    - [v3.0.1](/docs/MVLib/Changelog/v3.0.1.md)
     - [v3.0.0](/docs/MVLib/Changelog/v3.0.0.md)
     - [v2.0.0](/docs/MVLib/Changelog/v2.0.0.md)
