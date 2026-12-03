@@ -27,7 +27,7 @@ EXCLUDE_COLD_LIBRARIES:=
 # Set this to 1 to add additional rules to compile your project as a PROS library template
 IS_LIBRARY:=1
 
-CREATE_TEMPLATE_FLAGS += --kernels ">=4.2.1,<5.0.0"
+CREATE_TEMPLATE_FLAGS += --kernels ">=4.2.2,<5.0.0"
 LIBNAME:=libmvlib
 VERSION:=3.0.1
 
