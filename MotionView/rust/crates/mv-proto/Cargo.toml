@@ -1,0 +1,8 @@
+[package]
+name = "mv-proto"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "MVLib binary telemetry protocol: COBS framing, packet codecs, timestamp unwrap, roster gate"
+
+[dependencies]
