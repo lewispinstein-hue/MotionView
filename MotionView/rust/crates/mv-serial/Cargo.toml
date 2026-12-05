@@ -1,0 +1,9 @@
+[package]
+name = "mv-serial"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "VEX V5 user-serial transport for MotionView (topic framing + port selection)"
+
+[dependencies]
+mv-proto = { workspace = true }

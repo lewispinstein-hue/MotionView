@@ -1,0 +1,14 @@
+[package]
+name = "mv-bridge-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Drop-in replacement for src/bridge.py: same CLI flags, same HTTP surface"
+
+[[bin]]
+name = "motionview-bridge"
+path = "src/main.rs"
+
+[dependencies]
+mv-bridge = { path = "../mv-bridge" }
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

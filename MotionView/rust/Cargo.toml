@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/mv-proto",
+    "crates/mv-serial",
+    "crates/mv-bridge",
+    "crates/mv-bridge-cli",
+    "bench/decode-bench",
+]
+
+[workspace.package]
+version = "1.4.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+mv-proto = { path = "crates/mv-proto" }
+mv-serial = { path = "crates/mv-serial" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
