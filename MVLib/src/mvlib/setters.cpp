@@ -89,7 +89,7 @@ void Logger::setMinLogLevel(LogLevel level) {
              "SetMinLogLevel set to: %d", static_cast<int>(level));
 }
 
-void Logger::setBuildDate(const char *buildDate) {
+void Logger::setBuildDate(const char* buildDate) {
   detail::uniqueLock lock(m_mutex, TIMEOUT_MAX);
   if (!lock.isLocked())
     return;

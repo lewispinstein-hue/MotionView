@@ -29,7 +29,7 @@ bool Logger::setDefaultWatches(const DefaultWatches watches) {
           return m_pRightDrivetrain ? m_pRightDrivetrain->get_temperature() : 0.0;
         }, LevelOverride<double>{
            .elevatedLevel = LogLevel::WARN,
-           .predicate = asPredicate<double>([](const double &value) {
+           .predicate = asPredicate<double>([](const double& value) {
             return value >= kTempThreshold;
            }),
            .label = "Left Drive Overheating"
@@ -46,7 +46,7 @@ bool Logger::setDefaultWatches(const DefaultWatches watches) {
           return m_pRightDrivetrain ? m_pRightDrivetrain->get_temperature() : 0.0;
         }, LevelOverride<double>{
             .elevatedLevel = LogLevel::WARN,
-            .predicate = asPredicate<double>([](const double &value) {
+            .predicate = asPredicate<double>([](const double& value) {
               return value >= kTempThreshold;
             }),
             .label = "Right Drive Overheating"
@@ -66,7 +66,7 @@ bool Logger::setDefaultWatches(const DefaultWatches watches) {
         []() { return pros::battery::get_temperature(); },
         LevelOverride<double>{
           .elevatedLevel = LogLevel::WARN,
-          .predicate = asPredicate<double>([](const double &value) {
+          .predicate = asPredicate<double>([](const double& value) {
             return value >= kBatteryTempThreshold;
           }),
           .label = "Battery Temp High"
@@ -81,7 +81,7 @@ bool Logger::setDefaultWatches(const DefaultWatches watches) {
           return static_cast<double>(pros::battery::get_voltage()) / 1000.0;
         }, LevelOverride<double>{
             .elevatedLevel = LogLevel::WARN,
-            .predicate = asPredicate<double>([](const double &v) {
+            .predicate = asPredicate<double>([](const double& v) {
               return v < kMinBatteryVoltage || v > kMaxBatteryVoltage;
             }),
             .label = "Battery Voltage Warning"

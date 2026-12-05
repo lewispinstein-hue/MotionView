@@ -95,7 +95,7 @@ public:
    * @brief Access the singleton logger instance.
    * \return Reference to the global Logger instance.
    */
-  [[nodiscard]] static Logger &getInstance();
+  [[nodiscard]] static Logger& getInstance();
 
   ~Logger();
 
@@ -515,8 +515,8 @@ public:
   WatchHandle
   watch(const char (&label)[len], LogLevel baseLevel, WatchMode type,
         uint32_t intervalMs, Getter &&getter,
-        LevelOverride<std::decay_t<std::invoke_result_t<Getter &>>> ov = {}) {
-    using T = std::decay_t<std::invoke_result_t<Getter &>>;
+        LevelOverride<std::decay_t<std::invoke_result_t<Getter& >>> ov = {}) {
+    using T = std::decay_t<std::invoke_result_t<Getter& >>;
     static_assert(
         len <= 25,
         "\n\n\n----------------------------------------------------------------"
@@ -532,8 +532,8 @@ public:
 
 private:
   Logger();
-  Logger(const Logger &) = delete;
-  Logger &operator=(const Logger &) = delete;
+  Logger(const Logger& ) = delete;
+  Logger& operator=(const Logger& ) = delete;
 
   /// @brief Background update loop invoked by the logger task.
   void update();
@@ -618,7 +618,7 @@ private:
   bool resyncWatchRoster(WatchId id);
 
   /// @brief Emit one watch roster while m_mutex is held.
-  void sendWatchRosterLocked(const InternalWatch &watch);
+  void sendWatchRosterLocked(const InternalWatch& watch);
 
   /// @brief Emit every watch roster while m_mutex is held.
   void sendAllWatchRostersLocked();
@@ -701,7 +701,7 @@ private:
             std::string rawOut = renderValue(evalValue); // Raw eval of getter
 
             // Get label based on predicate
-            const std::string &displayOut =
+            const std::string& displayOut =
                 (tripped && !ov.label.empty()) ? ov.label : labelCopy;
 
             return std::make_tuple(lvl, std::move(rawOut),
@@ -787,11 +787,11 @@ private:
   void printWaypoints();
 
   /// @brief Write a waypoint creation record to the active SD log.
-  void logWaypointCreatedToSD(const InternalWaypoint &waypoint);
+  void logWaypointCreatedToSD(const InternalWaypoint& waypoint);
 
   /// @brief Emit a waypoint's roster and creation definition while m_mutex is
   ///        held. The caller must have established a terminal session.
-  void sendWaypointMetadataLocked(const InternalWaypoint &waypoint);
+  void sendWaypointMetadataLocked(const InternalWaypoint& waypoint);
 
   /// @brief Start a terminal session before emitting a terminal packet.
   ///

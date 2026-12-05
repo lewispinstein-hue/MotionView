@@ -19,7 +19,7 @@ double estimateSpeed(const Pose& prevPose, const Pose& pose) {
   // MotionView poses use 0 degrees facing +Y, rather than the mathematical
   // convention of 0 degrees on +X. Project onto that reported heading to
   // distinguish forward from backward odometry motion.
-  constexpr double kDegreesToRadians = 3.14159265358979323846 / 180.0;
+  constexpr double kDegreesToRadians = M_PI / 180.0;
   const double headingRadians = pose.theta * kDegreesToRadians;
   const double forward = vx * std::sin(headingRadians) +
                          vy * std::cos(headingRadians);

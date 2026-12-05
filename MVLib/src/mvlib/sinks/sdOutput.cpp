@@ -56,7 +56,7 @@ bool Logger::initSDLogger() {
   switch (result.error) {
   case detail::SdInitError::none:
     if (m_config.printWaypoints.load()) {
-      for (const auto &waypoint : m_waypoints) {
+      for (const auto& waypoint : m_waypoints) {
         if (waypoint.createdWithOutputEnabled)
           logWaypointCreatedToSD(waypoint);
       }

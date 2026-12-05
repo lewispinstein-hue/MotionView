@@ -6,7 +6,7 @@
 #include <cmath>
 
 namespace mvlib {
-Logger &Logger::getInstance() {
+Logger& Logger::getInstance() {
   static Logger instance;
   return instance;
 }
@@ -84,7 +84,7 @@ Logger::Logger() {
   // Disable PROS COBS; we do it ourselves
   pros::c::serctl(SERCTL_DISABLE_COBS, nullptr);
   // Disable PROS prepending messages with "sout"
-  pros::c::serctl(SERCTL_DEACTIVATE, (void *)0x74756f73);
+  pros::c::serctl(SERCTL_DEACTIVATE, (void*)0x74756f73);
 }
 
 Logger::~Logger() = default;
@@ -177,7 +177,7 @@ void Logger::start() {
 
           try {
             this->update();
-          } catch (std::exception &e) {
+          } catch (std::exception& e) {
             logMessage(LogLevel::ERROR, detail::LogSource::SYSTEM,
                        "MVLib Update loop exception: %s", e.what());
           }
