@@ -1,4 +1,5 @@
 #include "mvlib/private/terminalOut.hpp"
+#include "mvlib/private/telemetryWrite.hpp"
 #include "mvlib/core.hpp"
 #include "mvlib/private/singleLineText.hpp"
 #include "pros/rtos.hpp"
