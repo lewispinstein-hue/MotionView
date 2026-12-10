@@ -1,0 +1,13 @@
+[package]
+name = "decode-bench"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+mv-proto.workspace = true
+
+[[bin]]
+name = "decode-bench"
+path = "src/main.rs"
